@@ -1,4 +1,5 @@
 import { ClaimPage } from "./ClaimPage";
+import { filterFor } from "./filters";
 import { Instructions } from "./Instructions";
 import { Queue } from "./Queue";
 import { useHash } from "./useHash";
@@ -6,7 +7,8 @@ import { useHash } from "./useHash";
 function Page({ hash }: Readonly<{ hash: string }>) {
   if (hash === "#/instructions") return <Instructions />;
   const claimId = /^#\/claims\/([\w-]+)$/.exec(hash)?.[1];
-  return claimId ? <ClaimPage key={claimId} claimId={claimId} /> : <Queue />;
+  if (claimId) return <ClaimPage key={claimId} claimId={claimId} />;
+  return <Queue filter={filterFor(hash)} />;
 }
 
 export function App() {

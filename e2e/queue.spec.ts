@@ -14,3 +14,13 @@ test("the instructions are read only", async ({ page }) => {
   await expect(page.getByText("You are the UnderCover Agent")).toBeVisible();
   await expect(page.getByRole("textbox")).toHaveCount(0);
 });
+
+test("a filter card shows only its claims", async ({ page }) => {
+  await page.goto("/");
+  const filters = page.getByRole("navigation", { name: "Filter claims" });
+  await filters.getByRole("link", { name: "Declined" }).click();
+  await expect(page).toHaveURL(/#\/queue\/declined$/);
+  await expect(page.getByText("No claims in this group.")).toBeVisible();
+  await filters.getByRole("link", { name: "All claims" }).click();
+  await expect(page.locator("tbody tr")).toHaveCount(25);
+});

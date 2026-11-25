@@ -57,10 +57,58 @@ it("refreshes the queue", async () => {
   stubApi(replies);
   render(<App />);
   await act(() => vi.advanceTimersByTimeAsync(0));
-  expect(screen.getByText("Waiting")).toBeDefined();
+  const row = () => screen.getAllByRole("row")[1]?.textContent;
+  expect(row()).toContain("Waiting");
   replies.claims = [{ ...waiting, status: "in_progress" }];
   await act(() => vi.advanceTimersByTimeAsync(2000));
-  expect(screen.getByText("In progress")).toBeDefined();
+  expect(row()).toContain("In progress");
+});
+
+it("counts each group and shows only the one chosen", async () => {
+  const outcome = (decision: string) => ({
+    status: "decided",
+    decision: { decision, payout: 0, explanation: "A.", policy_section: "3." },
+  });
+  stubApi({
+    claims: [
+      waiting,
+      { ...waiting, claim_id: "CLM-1002", status: "in_progress" },
+      { ...waiting, claim_id: "CLM-1003", status: "awaiting_sign_off" },
+      { ...waiting, claim_id: "CLM-1004", ...outcome("approve") },
+      { ...waiting, claim_id: "CLM-1005", ...outcome("decline") },
+      { ...waiting, claim_id: "CLM-1006", ...outcome("refer") },
+    ],
+  });
+  render(<App />);
+  await screen.findAllByRole("row");
+  const card = (name: string) => screen.getByRole("link", { name });
+  expect(card("6 All claims").getAttribute("aria-current")).toBe("true");
+  for (const [name, claimId] of [
+    ["1 Waiting", "CLM-1001"],
+    ["1 In progress", "CLM-1002"],
+    ["1 Waiting for sign-off", "CLM-1003"],
+    ["1 Approved", "CLM-1004"],
+    ["1 Declined", "CLM-1005"],
+    ["1 Referred", "CLM-1006"],
+  ] as const) {
+    await act(async () => {
+      window.location.hash = card(name).getAttribute("href") ?? "";
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+      await Promise.resolve();
+    });
+    const rows = await screen.findAllByRole("row");
+    expect(rows).toHaveLength(2);
+    expect(rows[1]?.textContent).toContain(claimId);
+    expect(card(name).getAttribute("aria-current")).toBe("true");
+  }
+});
+
+it("says when a group has no claims", async () => {
+  stubApi({ claims: [waiting] });
+  window.location.hash = "#/queue/declined";
+  render(<App />);
+  expect(await screen.findByText("No claims in this group.")).toBeDefined();
+  expect(screen.queryByRole("table")).toBeNull();
 });
 
 it("says when the backend is not responding", async () => {

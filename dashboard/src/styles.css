@@ -215,3 +215,76 @@ button:disabled {
   opacity: 0.5;
   cursor: default;
 }
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.filter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  background: var(--panel);
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.filter:hover {
+  text-decoration: underline;
+}
+
+.count {
+  font:
+    600 1.6rem/1.2 "JetBrains Mono",
+    monospace;
+}
+
+.count::before {
+  content: "";
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  background: var(--swatch, var(--ink));
+}
+
+.filter-waiting {
+  --swatch: var(--sea-green);
+}
+
+.filter-in_progress {
+  --swatch: var(--marigold);
+}
+
+.filter-awaiting_sign_off {
+  --swatch: var(--coral);
+}
+
+.filter-approved,
+.filter-declined,
+.filter-referred {
+  --swatch: var(--cerulean);
+}
+
+.filter[aria-current="true"] {
+  background: var(--swatch, var(--midnight));
+  color: var(--midnight);
+}
+
+.filter[aria-current="true"] .count::before {
+  background: currentcolor;
+}
+
+.filter-all[aria-current="true"],
+.filter-approved[aria-current="true"],
+.filter-declined[aria-current="true"],
+.filter-referred[aria-current="true"] {
+  color: #fff;
+}

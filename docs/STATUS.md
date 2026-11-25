@@ -4,7 +4,7 @@ The pilot is built, as planned in `docs/PLAN.md`.
 
 - `backend/`: UnderCover's records in SQLite, the read API, and the claim lifecycle with its payment and sign-off rules
 - `agent/`: the UnderCover Agent, which decides claims from the policy wording through the API. Its instructions are in `backend/instructions.md`
-- `dashboard/`: the claims queue, each claim in full with the agent's steps and decision, sign-off, and the agent's instructions
+- `dashboard/`: the claims queue with filter cards that count and show each group, each claim in full with the agent's steps and decision, sign-off, and the agent's instructions
 - `e2e/`: tests of the queue, the instructions, a claim being worked and a sign-off. They call no model
 
 ## Run it

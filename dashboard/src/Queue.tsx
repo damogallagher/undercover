@@ -1,4 +1,6 @@
 import type { ClaimSummary } from "./api";
+import { FilterCards } from "./FilterCards";
+import type { Filter } from "./filters";
 import { label, money } from "./format";
 import { Loading } from "./Loading";
 import { StatusChip } from "./StatusChip";
@@ -17,14 +19,19 @@ function paymentText({ decision, payment }: ClaimSummary): string {
   return decision?.decision === "approve" ? "Not paid" : "";
 }
 
-export function Queue() {
+export function Queue({ filter }: Readonly<{ filter: Filter }>) {
   const { data, failed } = usePolling<ClaimSummary[]>("claims", 2000);
+  const shown = data?.filter(filter.matches);
 
   return (
     <>
       <h1>Claims queue</h1>
       {failed || !data ? <Loading failed={failed} /> : null}
-      {data ? (
+      {data ? <FilterCards claims={data} selected={filter} /> : null}
+      {shown?.length === 0 ? (
+        <p className="panel">No claims in this group.</p>
+      ) : null}
+      {shown?.length ? (
         <div className="panel scroll">
           <table>
             <thead>
@@ -39,7 +46,7 @@ export function Queue() {
               </tr>
             </thead>
             <tbody>
-              {data.map((claim) => (
+              {shown.map((claim) => (
                 <tr key={claim.claim_id}>
                   <td className="mono">
                     <a href={`#/claims/${claim.claim_id}`}>{claim.claim_id}</a>
