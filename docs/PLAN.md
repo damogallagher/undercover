@@ -133,11 +133,11 @@ Commands: `uv run -m agent` works every waiting claim in queue order, and `uv ru
 - State colors, each with a text label: Waiting is Sea Green, In progress is Marigold, Waiting for sign-off is Coral and Decided is Cerulean.
 - The instructions page shows the agent's instructions, read only.
 
-- [ ] `npm run check:ts` passes, with tests for the queue, its refresh and the instructions page
-- [ ] `npm run e2e` passes, with the health test replaced by a queue test. The tests use their own database: `playwright.config.ts` sets `UNDERCOVER_DB` through `webServer.env` to a new file in the system's temporary folder for each run, which also works on Windows
-- [ ] With the Playwright MCP server: the queue shows 25 claims in order, amounts look like `$1,250.00`, and the console has no errors
-- [ ] With the Playwright MCP server: the instructions page shows the text and has nothing to edit it with
-- [ ] With the Playwright MCP server: screenshots in light and dark mode match `docs/BRAND.md`
+- [x] `npm run check:ts` passes, with tests for the queue, its refresh and the instructions page
+- [x] `npm run e2e` passes, with the health test replaced by a queue test. The tests use their own database: `playwright.config.ts` sets `UNDERCOVER_DB` through `webServer.env` to a new file in the system's temporary folder for each run, which also works on Windows
+- [x] With the Playwright MCP server: the queue shows 25 claims in order, amounts look like `$1,250.00`, and the console has no errors
+- [x] With the Playwright MCP server: the instructions page shows the text and has nothing to edit it with
+- [x] With the Playwright MCP server: screenshots in light and dark mode match `docs/BRAND.md`
 
 ## Phase 5: Dashboard claim page and sign-off
 
