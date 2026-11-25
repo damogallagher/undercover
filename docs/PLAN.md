@@ -116,14 +116,14 @@ A decision has `decision` (`approve`, `decline` or `refer`), `payout`, `explanat
 
 Commands: `uv run -m agent` works every waiting claim in queue order, and `uv run -m agent CLM-1001` works one claim. Each run gets a new thread ID. The command prints each claim's result. A run that ends without a decision says so and leaves the claim `in_progress`, to be repeated by ID.
 
-- [ ] `uv run pytest -q` passes with coverage of at least 80%, using only a stub model
-- [ ] A stub model test approves a claim under the limit: it ends `decided` and paid, with steps stored in order
-- [ ] A stub model test approves over the limit and tries to pay: the backend refuses, the model receives the reason, and the claim ends `awaiting_sign_off` and unpaid
-- [ ] A test shows no tool accepts a claim, policy or customer ID, and there is no sign-off tool
-- [ ] A test shows the system prompt is the text served by `get_instructions`
-- [ ] Tests show `uv run -m agent` takes only waiting claims in queue order, and an ID takes only that claim
-- [ ] A search of `agent/` finds no import of `backend` outside its tests and no path into `data/`
-- [ ] One live run, `uv run -m agent CLM-1001`, records a decision, a payout, a two or three sentence explanation, a policy section and its steps. It makes real model calls on OpenRouter with the default model, or with `MODEL_NAME` if set, such as `openrouter/free`
+- [x] `uv run pytest -q` passes with coverage of at least 80%, using only a stub model
+- [x] A stub model test approves a claim under the limit: it ends `decided` and paid, with steps stored in order
+- [x] A stub model test approves over the limit and tries to pay: the backend refuses, the model receives the reason, and the claim ends `awaiting_sign_off` and unpaid
+- [x] A test shows no tool accepts a claim, policy or customer ID, and there is no sign-off tool
+- [x] A test shows the system prompt is the text served by `get_instructions`
+- [x] Tests show `uv run -m agent` takes only waiting claims in queue order, and an ID takes only that claim
+- [x] A search of `agent/` finds no import of `backend` outside its tests and no path into `data/`
+- [x] One live run, `uv run -m agent CLM-1001`, records a decision, a payout, a two or three sentence explanation, a policy section and its steps. It makes real model calls on OpenRouter with the default model, or with `MODEL_NAME` if set, such as `openrouter/free`
 
 ## Phase 4: Dashboard queue and instructions
 
