@@ -9,7 +9,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
-TABLES = ("claims", "policies", "customers", "handlers", "documents")
+TABLES = (
+    "claims",
+    "policies",
+    "customers",
+    "handlers",
+    "documents",
+    "steps",
+    "decisions",
+    "payments",
+    "sign_offs",
+)
 SCHEMA = (
     """CREATE TABLE IF NOT EXISTS claims (
         claim_id TEXT PRIMARY KEY, position INTEGER NOT NULL,
@@ -18,6 +28,19 @@ SCHEMA = (
     "CREATE TABLE IF NOT EXISTS customers (customer_id TEXT PRIMARY KEY, record TEXT)",
     "CREATE TABLE IF NOT EXISTS handlers (handler_id TEXT PRIMARY KEY, record TEXT)",
     "CREATE TABLE IF NOT EXISTS documents (name TEXT PRIMARY KEY, content TEXT)",
+    """CREATE TABLE IF NOT EXISTS steps (
+        step_id INTEGER PRIMARY KEY AUTOINCREMENT, claim_id TEXT NOT NULL,
+        kind TEXT NOT NULL, text TEXT NOT NULL, created_at TEXT NOT NULL)""",
+    """CREATE TABLE IF NOT EXISTS decisions (
+        claim_id TEXT PRIMARY KEY, decision TEXT NOT NULL,
+        payout_cents INTEGER NOT NULL, explanation TEXT NOT NULL,
+        policy_section TEXT NOT NULL)""",
+    """CREATE TABLE IF NOT EXISTS payments (
+        claim_id TEXT PRIMARY KEY, amount_cents INTEGER NOT NULL,
+        paid_at TEXT NOT NULL)""",
+    """CREATE TABLE IF NOT EXISTS sign_offs (
+        claim_id TEXT PRIMARY KEY, handler_id TEXT NOT NULL,
+        signed_at TEXT NOT NULL)""",
 )
 
 

@@ -7,7 +7,17 @@ from pathlib import Path
 from fastapi import APIRouter, HTTPException
 
 from backend import db
-from backend.models import Claim, ClaimSummary, Handler, HistoryEntry, Policy, Text
+from backend.models import (
+    Claim,
+    ClaimSummary,
+    Decision,
+    Handler,
+    HistoryEntry,
+    Payment,
+    Policy,
+    SignOff,
+    Text,
+)
 
 INSTRUCTIONS = Path(__file__).parent / "instructions.md"
 
@@ -24,8 +34,62 @@ def claim_row(connection: sqlite3.Connection, claim_id: str) -> sqlite3.Row:
     return row
 
 
-def _claim(row: sqlite3.Row) -> Claim:
-    return Claim(**{**json.loads(row["record"]), "status": row["status"]})
+def _one(
+    connection: sqlite3.Connection, query: str, claim_id: str
+) -> sqlite3.Row | None:
+    return connection.execute(query, (claim_id,)).fetchone()
+
+
+def _decision(connection: sqlite3.Connection, claim_id: str) -> Decision | None:
+    query = "SELECT * FROM decisions WHERE claim_id = ?"
+    if row := _one(connection, query, claim_id):
+        return Decision(**{**dict(row), "payout": row["payout_cents"] / 100})
+    return None
+
+
+def _payment(connection: sqlite3.Connection, claim_id: str) -> Payment | None:
+    query = "SELECT * FROM payments WHERE claim_id = ?"
+    if row := _one(connection, query, claim_id):
+        return Payment(amount=row["amount_cents"] / 100, paid_at=row["paid_at"])
+    return None
+
+
+def _sign_off(connection: sqlite3.Connection, claim_id: str) -> SignOff | None:
+    query = """SELECT s.handler_id, s.signed_at, h.record FROM sign_offs s
+        JOIN handlers h USING (handler_id) WHERE s.claim_id = ?"""
+    if row := _one(connection, query, claim_id):
+        name = json.loads(row["record"])["name"]
+        return SignOff(
+            handler_id=row["handler_id"], handler_name=name, signed_at=row["signed_at"]
+        )
+    return None
+
+
+def claim_view(connection: sqlite3.Connection, claim_id: str) -> Claim:
+    """Return a claim with where it stands, or raise 404."""
+    row = claim_row(connection, claim_id)
+    return Claim(
+        **json.loads(row["record"])
+        | {
+            "status": row["status"],
+            "decision": _decision(connection, claim_id),
+            "payment": _payment(connection, claim_id),
+            "sign_off": _sign_off(connection, claim_id),
+        }
+    )
+
+
+def _queue_entry(claim: Claim) -> HistoryEntry:
+    return HistoryEntry(
+        claim_id=claim.claim_id,
+        filed_on=claim.submitted_on,
+        incident_date=claim.incident_date,
+        claim_type=claim.claim_type,
+        summary=claim.summary,
+        outcome=claim.decision.decision if claim.decision else claim.status,
+        amount_paid=claim.payment.amount if claim.payment else 0,
+        source="queue",
+    )
 
 
 def _record(connection: sqlite3.Connection, query: str, key: str) -> dict:
@@ -39,15 +103,16 @@ def _record(connection: sqlite3.Connection, query: str, key: str) -> dict:
 def list_claims() -> list[ClaimSummary]:
     """List the claims queue in order, with where each claim stands."""
     with db.transaction() as connection:
-        rows = connection.execute("SELECT * FROM claims ORDER BY position").fetchall()
-    return [ClaimSummary(**_claim(row).model_dump()) for row in rows]
+        rows = connection.execute("SELECT claim_id FROM claims ORDER BY position")
+        claims = [claim_view(connection, row["claim_id"]) for row in rows.fetchall()]
+    return [ClaimSummary(**claim.model_dump()) for claim in claims]
 
 
 @router.get("/claims/{claim_id}", operation_id="get_claim")
 def get_claim(claim_id: str) -> Claim:
     """Get one claim in full."""
     with db.transaction() as connection:
-        return _claim(claim_row(connection, claim_id))
+        return claim_view(connection, claim_id)
 
 
 @router.get("/policies/{policy_id}", operation_id="get_policy")
@@ -64,26 +129,15 @@ def get_claim_history(customer_id: str) -> list[HistoryEntry]:
     with db.transaction() as connection:
         query = "SELECT record FROM customers WHERE customer_id = ?"
         customer = _record(connection, query, customer_id)
-        queued = connection.execute(
-            "SELECT * FROM claims WHERE customer_id = ? ORDER BY position",
+        rows = connection.execute(
+            "SELECT claim_id FROM claims WHERE customer_id = ? ORDER BY position",
             (customer_id,),
         ).fetchall()
+        queued = [claim_view(connection, row["claim_id"]) for row in rows]
     earlier = [
         HistoryEntry(**entry, source="earlier") for entry in customer["previous_claims"]
     ]
-    current = [
-        HistoryEntry(
-            **{
-                **json.loads(row["record"]),
-                "filed_on": json.loads(row["record"])["submitted_on"],
-                "outcome": row["status"],
-                "amount_paid": 0,
-                "source": "queue",
-            }
-        )
-        for row in queued
-    ]
-    return earlier + current
+    return earlier + [_queue_entry(claim) for claim in queued]
 
 
 @router.get("/policy-wording", operation_id="get_policy_wording")

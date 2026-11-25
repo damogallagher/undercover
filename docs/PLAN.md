@@ -101,14 +101,14 @@ The database is `undercover.db` at the repo root, or the path in `UNDERCOVER_DB`
 
 A decision has `decision` (`approve`, `decline` or `refer`), `payout`, `explanation` and `policy_section`. All are required. An approval has a payout above zero; the others send zero.
 
-- [ ] `npm run check:python` passes, with tests for each state change and each refused one
-- [ ] Tests show a payment is refused (409) with no decision, on a declined or referred claim, with the wrong amount, and when already paid
-- [ ] A test approves $1,200 and shows that paying $1,200 is refused before sign-off, and so are two payments of $600
-- [ ] A test shows sign-off records the handler, pays $1,200 once and moves the claim to `decided`
-- [ ] Tests show $1,000.00 pays without sign-off and $1,000.01 does not
-- [ ] Tests show sign-off is refused for an unknown handler, a handler without the right, and a claim not waiting for sign-off
-- [ ] A test shows an approval with zero payout and a decline with a payout are refused
-- [ ] With the server running, API calls take one claim from start through an over-limit approval, a refused payment (409) and sign-off; then the database is reset
+- [x] `npm run check:python` passes, with tests for each state change and each refused one
+- [x] Tests show a payment is refused (409) with no decision, on a declined or referred claim, with the wrong amount, and when already paid
+- [x] A test approves $1,200 and shows that paying $1,200 is refused before sign-off, and so are two payments of $600
+- [x] A test shows sign-off records the handler, pays $1,200 once and moves the claim to `decided`
+- [x] Tests show $1,000.00 pays without sign-off and $1,000.01 does not
+- [x] Tests show sign-off is refused for an unknown handler, a handler without the right, and a claim not waiting for sign-off
+- [x] A test shows an approval with zero payout and a decline with a payout are refused
+- [x] With the server running, API calls take one claim from start through an over-limit approval, a refused payment (409) and sign-off; then the database is reset
 
 ## Phase 3: The agent
 
