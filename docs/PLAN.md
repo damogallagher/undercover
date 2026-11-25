@@ -36,7 +36,7 @@ All are enforced in the backend, inside one database transaction:
 - A payout over `payout_approval_limit` from `data/company.json` needs a recorded sign-off. A payout of exactly $1,000 does not.
 - Only a handler with `can_approve_over_limit` can sign off.
 
-Money is stored as whole cents and sent by the API in dollars.
+Payouts and payments are stored as whole cents, and the API sends dollars. The seed records are stored as they are.
 
 ### API
 
@@ -155,14 +155,14 @@ The page shows the story, items, documents, policy and claim history, then the d
 
 **What and why:** check that the three parts work together, and record how to run them.
 
-The end-to-end tests call no model. They post steps and decisions through the same API operations the agent uses. Stop `npm run dev` before running them: Playwright reuses a running backend, which would use your own database.
+The end-to-end tests call no model. They post steps and decisions through the same API operations the agent uses. Stop `npm run dev` before running them. Changed during the build: Playwright no longer reuses a running backend, which would use your own database, so the tests now refuse to start instead.
 
-- [ ] `npm run e2e` passes twice in a row, and `undercover.db` is unchanged by it
-- [ ] An end-to-end test follows a claim from waiting, through its steps and a decision, to decided
-- [ ] An end-to-end test follows an over-limit claim through a refused payment and sign-off
-- [ ] With `npm run dev` running, a live `uv run -m agent CLM-1001` on a reset database can be watched step by step on its claim page, using the Playwright MCP server
-- [ ] `docs/STATUS.md` says what is built and gives the commands, including `uv run -m agent`, `uv run -m agent CLM-1001` and `uv run -m backend.reset`
-- [ ] `README.md` is not changed, as it describes the course
-- [ ] `npm run check` passes
+- [x] `npm run e2e` passes twice in a row, and `undercover.db` is unchanged by it
+- [x] An end-to-end test follows a claim from waiting, through its steps and a decision, to decided
+- [x] An end-to-end test follows an over-limit claim through a refused payment and sign-off
+- [x] With `npm run dev` running, a live `uv run -m agent CLM-1001` on a reset database can be watched step by step on its claim page, using the Playwright MCP server
+- [x] `docs/STATUS.md` says what is built and gives the commands, including `uv run -m agent`, `uv run -m agent CLM-1001` and `uv run -m backend.reset`
+- [x] `README.md` is not changed, as it describes the course
+- [x] `npm run check` passes
 
 Working the whole queue with `uv run -m agent` is left to you, since it makes model calls for all 25 claims.
