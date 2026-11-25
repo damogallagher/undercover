@@ -1,6 +1,13 @@
+import { ClaimPage } from "./ClaimPage";
 import { Instructions } from "./Instructions";
 import { Queue } from "./Queue";
 import { useHash } from "./useHash";
+
+function Page({ hash }: Readonly<{ hash: string }>) {
+  if (hash === "#/instructions") return <Instructions />;
+  const claimId = /^#\/claims\/([\w-]+)$/.exec(hash)?.[1];
+  return claimId ? <ClaimPage key={claimId} claimId={claimId} /> : <Queue />;
+}
 
 export function App() {
   const hash = useHash();
@@ -22,7 +29,9 @@ export function App() {
           </a>
         </nav>
       </header>
-      <main>{instructions ? <Instructions /> : <Queue />}</main>
+      <main>
+        <Page hash={hash} />
+      </main>
     </>
   );
 }

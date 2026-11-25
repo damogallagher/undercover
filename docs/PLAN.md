@@ -145,11 +145,11 @@ Commands: `uv run -m agent` works every waiting claim in queue order, and `uv ru
 
 The page shows the story, items, documents, policy and claim history, then the decision, explanation, policy section, payout and payment. The agent's steps appear in order and refresh every second while the claim is in progress. A claim waiting for sign-off has a handler list and a **Sign off** button.
 
-- [ ] `npm run check:ts` passes, with tests for a waiting, an in progress, a waiting for sign-off and a decided claim, and for sign-off
-- [ ] With the Playwright MCP server: a claim page shows all of its records
-- [ ] With the Playwright MCP server: steps posted to the API appear on the open page without a reload
-- [ ] With the Playwright MCP server: an over-limit claim shows as unpaid; after choosing a handler and signing off, it shows as decided and paid, with the handler's name
-- [ ] With the Playwright MCP server: the claim page has no console errors and is readable in light and dark mode
+- [x] `npm run check:ts` passes, with tests for a waiting, an in progress, a waiting for sign-off and a decided claim, and for sign-off
+- [x] With the Playwright MCP server: a claim page shows all of its records
+- [x] With the Playwright MCP server: steps posted to the API appear on the open page without a reload
+- [x] With the Playwright MCP server: an over-limit claim shows as unpaid; after choosing a handler and signing off, it shows as decided and paid, with the handler's name
+- [x] With the Playwright MCP server: the claim page has no console errors and is readable in light and dark mode
 
 ## Phase 6: End to end and handover
 

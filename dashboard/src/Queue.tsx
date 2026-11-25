@@ -41,7 +41,9 @@ export function Queue() {
             <tbody>
               {data.map((claim) => (
                 <tr key={claim.claim_id}>
-                  <td className="mono">{claim.claim_id}</td>
+                  <td className="mono">
+                    <a href={`#/claims/${claim.claim_id}`}>{claim.claim_id}</a>
+                  </td>
                   <td>{claim.summary}</td>
                   <td>{label(claim.claim_type)}</td>
                   <td className="mono number">{money(claim.amount_claimed)}</td>

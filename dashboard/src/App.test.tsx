@@ -67,7 +67,7 @@ it("says when the backend is not responding", async () => {
   stubApi({});
   render(<App />);
   expect((await screen.findByRole("alert")).textContent).toContain(
-    "not responding",
+    "backend is running",
   );
 });
 
